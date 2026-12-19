@@ -1,0 +1,157 @@
+const $=id=>document.getElementById(id)
+const scenes=[
+ ['Café',
+  ['Listen','Leave space toward the other person.',301,136,615,136],
+  ['Test','Frame the phone over a shoulder.',510,265,516,155],
+  ['Tap','Get close enough to see the hesitation.',452,310],
+  ['Outside','Shoot through glass. Keep both faces clear.',424,278]],
+ ['Outdoors',
+  ['Reflect','Put the sun behind one shoulder.',539,110,686,62],
+  ['Walk','Leave open trail ahead of the walker.',459,294,181,301],
+  ['Footstep','Get low. Catch the dust in backlight.',391,305,583,277],
+  ['Ridge','Layer cactus, valley and distant peaks.',189,315,514,131]],
+ ['Studio',
+  ['Update','Face the window. Let one cheek fall into shade.',351,130,635,99],
+  ['Build','Look down over the bench. Keep both hands in.',466,355],
+  ['Screw','Fill the frame with the turning point.',355,217],
+  ['Doorway','Use the dark doorway to frame the desk.',472,277]],
+ ['Transit',
+  ['Depart','Keep the platform visible past your face.',426,127,158,127],
+  ['Cross','Lock the frame. Walk through the light.',413,246,180,246],
+  ['Ticket','Cut in just before the card touches.',470,259],
+  ['Tracks','Center the tracks where the lines meet.',397,273]]
+]
+const roles=['A · Voice','B · Action','C · Detail','Wide']
+const order=[1,2,0,3], seq=[3,0,1,2,0], times=[1750,2300,1650,1250,1900]
+let scene=1, shot=0, guides=true, playing=false, timer, lessonTimer
+let done={}
+try{done=JSON.parse(localStorage.getItem('vlog-list'))||{}}catch{}
+function picture(el,s,i){
+ el.style.backgroundImage='url(assets/'+s+'.webp)'
+ el.style.backgroundPosition=(i%2?'99.5%':'0.5%')+' '+(i>1?'99.5%':'0.5%')
+}
+function button(parent,text,fn){
+ const b=document.createElement('button');b.textContent=text;b.onclick=fn;$(parent).append(b);return b
+}
+function active(parent,i){
+ Array.from($(parent).children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+}
+function update(){
+ $('count').textContent=roles.filter((_,i)=>done[scene+'-'+i]).length+'/4'
+ $('got').setAttribute('aria-pressed',!!done[scene+'-'+shot])
+ $('got').setAttribute('aria-label',done[scene+'-'+shot]?'Mark shot missing':'Mark shot captured')
+ try{localStorage.setItem('vlog-list',JSON.stringify(done))}catch{}
+}
+function show(i){
+ shot=i
+ const [name,cue,x,y,X,Y]=scenes[scene][i+1]
+ picture($('photo'),scene,i)
+ $('photo').setAttribute('role','button')
+ $('photo').setAttribute('aria-label',scenes[scene][0]+' · '+name+'. '+cue)
+ $('cue').textContent=cue
+ $('lines').innerHTML='<path stroke="#fff" opacity=".52" fill="none" stroke-width="1.5" d="M267 0V450M533 0V450M0 150H800M0 300H800"/>'+
+ '<g stroke="#ffda62" stroke-width="3" fill="none"><circle cx="'+x+'" cy="'+y+'" r="27"/>'+
+ (X?'<path stroke-dasharray="8 7" d="M'+x+' '+y+'L'+X+' '+Y+'"/><circle cx="'+X+'" cy="'+Y+'" r="5" fill="#ffda62"/>':'')+'</g>'
+ $('lines').style.display=guides&&!playing?'block':'none'
+ $('grid').setAttribute('aria-pressed',guides&&!playing)
+ active('roll',i);update()
+}
+function stop(){
+ clearTimeout(timer);playing=false;$('play').innerHTML='<span>▶</span> Play cut'
+ $('progress').getAnimations().forEach(a=>a.cancel());show(shot)
+}
+function select(s){
+ stop();scene=s;active('scenes',order.indexOf(s));$('roll').replaceChildren()
+ roles.forEach((role,i)=>{
+  const b=button('roll','',()=>{stop();show(i)})
+  b.innerHTML='<div class="shot"><div class="photo"></div></div><div><small>'+role+'</small>'+scenes[s][i+1][0]+'</div>'
+  picture(b.querySelector('.photo'),s,i)
+ })
+ show(0)
+}
+order.forEach(s=>button('scenes',scenes[s][0],()=>select(s)))
+$('play').onclick=()=>{
+ if(playing)return stop()
+ playing=true;$('play').innerHTML='<span>■</span> Stop'
+ function cut(j){
+  if(j===seq.length)return stop()
+  show(seq[j]);$('progress').animate([{width:'0%'},{width:'100%'}],times[j])
+  timer=setTimeout(()=>cut(j+1),times[j])
+ }
+ cut(0)
+}
+$('grid').onclick=()=>{if(playing){stop();guides=true}else guides=!guides;show(shot)}
+$('got').onclick=()=>{const k=scene+'-'+shot;done[k]=!done[k];update()}
+function list(){
+ stop();$('list').replaceChildren()
+ function group(title,items){
+  const h=document.createElement('h3');h.textContent=title;$('list').append(h)
+  items.forEach((item,i)=>{
+   const k=scene+'-'+(items===roles?i:'setup'+i)
+   const label=document.createElement('label');label.className='entry'
+   label.innerHTML='<input type="checkbox">'+(items===roles?'<div class="shot"><div class="photo"></div></div>'+item+' · '+scenes[scene][i+1][0]:item)
+   if(items===roles)picture(label.querySelector('.photo'),scene,i)
+   const input=label.querySelector('input');input.checked=!!done[k];input.onchange=()=>{done[k]=input.checked;update()}
+   $('list').append(label)
+  })
+ }
+ group(scenes[scene][0],roles)
+ group('Before recording',['Wipe the lens. Brace the phone.','Check the edges. Lock focus and exposure.','Play back a mic test with headphones.'])
+ group('Before leaving',['Hold still before and after each action.','Capture room tone and a clean exit.'])
+}
+const dialog=document.querySelector('dialog')
+$('check').onclick=()=>{list();dialog.showModal()}
+$('close').onclick=()=>dialog.close()
+$('reset').onclick=()=>{for(const k in done)if(k.startsWith(scene+'-'))delete done[k];update();list()}
+const lessons=[
+ ['Stability',1,1,'Loose wrist','Brace both elbows',{motion:true}],
+ ['Look room',0,0,'Facing the edge','Space to look into',{transform:'scale(1.65) translateX(22%)'}],
+ ['Horizon',1,3,'Tilted skyline','Level the phone',{transform:'rotate(10deg) scale(1.34)'}],
+ ['Depth',2,3,'Tight on the desk','Include the doorway',{transform:'scale(2.35) translate(-9%,-7%)'}],
+ ['Highlights',1,0,'Sky washed out','Protect the sunset',{filter:'brightness(1.85) contrast(1.25)'}],
+ ['Coverage',2,0,'Talking throughout','Cut to the work',{cut:true}],
+ ['Headroom',2,0,'Eyes at the top edge','Eyes near the upper third',{transform:'scale(1.62) translateY(-18%)'}],
+ ['Action',3,1,'Feet cut off','Leave floor in frame',{transform:'scale(1.54) translateY(15%)'}]
+]
+function compare(n){
+ clearInterval(lessonTimer);active('lessons',n);$('pair').replaceChildren()
+ const [,s,i,bad,good,opts]=lessons[n]
+ for(const side of [0,1]){
+  const fig=document.createElement('figure')
+  fig.innerHTML='<div class="sample"><div class="photo"></div></div><figcaption><b>'+(side?'✓':'×')+'</b>'+(side?good:bad)+'</figcaption>'
+  $('pair').append(fig)
+  const p=fig.querySelector('.photo');picture(p,s,i);enlarge(p.parentElement);p.parentElement.setAttribute('aria-label','Enlarge '+(side?good:bad))
+  if(!side){
+   if(opts.motion)p.classList.add('shake')
+   if(opts.transform)p.style.transform=opts.transform
+   if(opts.filter)p.style.filter=opts.filter
+  }else if(opts.cut){
+   let j=1;picture(p,s,j)
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)lessonTimer=setInterval(()=>picture(p,s,++j%3),1800)
+  }
+ }
+}
+lessons.forEach(([name],i)=>button('lessons',name,()=>compare(i)))
+select(scene);compare(0)
+const zoom=document.createElement('dialog')
+zoom.id='zoom'
+zoom.innerHTML='<div class="top"><span></span><button aria-label="Close enlarged shot">×</button></div><div class="sample" tabindex="0" role="button" aria-label="Close enlarged shot"></div>'
+document.body.append(zoom)
+zoom.querySelector('button').onclick=()=>zoom.close()
+zoom.querySelector('.sample').onclick=()=>zoom.close()
+function enlarge(node){
+ node.tabIndex=0;node.setAttribute('role','button')
+ node.onclick=()=>{
+  stop()
+  const main=node===$('photo')
+  const img=(main?node:node.firstElementChild).cloneNode()
+  img.removeAttribute('id');img.removeAttribute('tabindex');img.removeAttribute('role')
+  zoom.querySelector('span').textContent=main?$('cue').textContent:node.nextElementSibling.textContent
+  zoom.querySelector('.sample').replaceChildren(img)
+  zoom.showModal()
+ }
+}
+document.addEventListener('keydown',e=>{
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}
+})
+enlarge($('photo'))

@@ -1,0 +1,75 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--accent:#ffda62;--line:#30302f;--dim:#b7b7b2}
+body{background:#101110;color:#f5f4ef;font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;margin:0 auto;width:min(1192px,93%);padding-bottom:54px}
+button{font:inherit;font-weight:550;cursor:pointer;color:inherit;white-space:nowrap;background:none;border:0;border-radius:30px;padding:0 16px;min-height:42px;touch-action:manipulation}
+button:focus-visible{outline:3px solid #88c7ff;outline-offset:-3px}
+header,header strong,.top,.cue,.tools,.tools button,#roll button,.entry{display:flex;align-items:center;justify-content:space-between}
+header{height:82px;border-bottom:1px solid var(--line)}
+header strong{gap:11px;font-size:25px;letter-spacing:-1px}
+header svg{color:var(--accent)}
+#check,#reset,#got,#close{background:#242523;font-size:14px}
+#count{color:var(--accent);padding-left:5px}
+nav,#lessons{display:flex;gap:6px;overflow:auto;scrollbar-width:none;color:var(--dim)}
+nav{margin:22px 0}
+nav button[aria-pressed=true]{background:#f2f1e9;color:#101110}
+.desk{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(280px,1fr);gap:28px}
+#hero,.shot,.sample{position:relative;overflow:hidden;border-radius:14px;aspect-ratio:16/9;background:#222}
+.photo,#lines{position:absolute;inset:0;width:100%;height:100%;background-size:202% 202%;background-repeat:no-repeat}
+#lines{filter:drop-shadow(0 1px 1px #0007)}
+.tools{position:absolute;bottom:14px;left:14px;right:14px}
+.tools button{gap:8px;color:white;background:#101110c9;font-size:14px;backdrop-filter:blur(12px)}
+.tools span{font-size:12px}
+.tools button[aria-pressed=true]{color:var(--accent)}
+#progress{position:absolute;bottom:0;background:var(--accent);height:4px}
+.cue{gap:10px;margin-top:15px}
+h1,h2{font-size:clamp(21px,2.2vw,30px);letter-spacing:-.04em;font-weight:600;margin:0;line-height:1.16;text-wrap:balance}
+#got,#close{padding:0;min-width:42px;justify-content:center;font-size:22px}
+#got[aria-pressed=true],input{accent-color:var(--accent);background:var(--accent);color:#111}
+#roll{display:grid;gap:8px;grid-template-rows:repeat(4,1fr)}
+#roll button{border-radius:12px;padding:8px;gap:17px;text-align:left;justify-content:flex-start;white-space:normal;font-size:18px;letter-spacing:-.025em}
+#roll button[aria-pressed=true]{background:#282925}
+.shot{width:48%;flex-shrink:0;border-radius:8px}
+[aria-pressed=true] .shot{outline:2px solid var(--accent);outline-offset:2px}
+small{display:block;margin-bottom:6px;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,Arial;letter-spacing:.035em;color:var(--dim)}
+[aria-pressed=true] small{color:var(--accent)}
+.lesson{margin-top:32px;padding-top:28px;border-top:1px solid var(--line)}
+#lessons{margin:16px 0;flex-wrap:wrap}
+#lessons button{font-size:15px;padding:0 14px;background:#1e1f1e}
+#lessons button[aria-pressed=true]{color:var(--accent);background:#343025}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.sample{border-radius:10px}
+figure{margin:0}
+figcaption{margin-top:12px;display:flex;align-items:baseline;gap:10px;font-weight:550;font-size:18px;letter-spacing:-.02em}
+figcaption b{color:#ff9076;font-size:20px}
+figure+figure b{color:#99ddac}
+.shake{animation:shake .62s steps(6) infinite alternate}
+@keyframes shake{0%{transform:translate(-2%,2%) rotate(-2deg) scale(1.12)}37%{transform:translate(2%,0) rotate(1deg) scale(1.12)}71%{transform:translate(0,-2%) rotate(-1deg) scale(1.12)}100%{transform:translate(1%,1%) rotate(2deg) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none;transform:rotate(6deg) scale(1.2)}}
+dialog{background:#1b1c1a;color:inherit;border:1px solid var(--line);border-radius:20px;width:min(440px,94%);padding:20px}
+dialog::backdrop{background:#000a}
+.entry{cursor:pointer;justify-content:start;gap:14px;min-height:48px}
+.entry input{width:21px;height:21px}
+.entry .shot{width:82px}
+dialog h3{color:var(--accent);margin:18px 0 10px}
+#reset{display:block;margin:16px auto 0}
+@media(max-width:850px){
+body{width:92%}header{height:66px}header strong{font-size:21px;gap:7px}header svg{width:24px}
+nav{margin:14px 0;gap:2px;justify-content:space-between}nav button{padding:0 10px;font-size:14px}
+.desk{display:block}.tools{bottom:8px;left:8px;right:8px}.tools button{font-size:13px;padding:0 12px;min-height:38px}
+#roll{grid-template-columns:repeat(4,1fr);grid-template-rows:auto;gap:6px;margin-top:14px}
+#roll button{display:block;padding:0;background:none!important;font-size:14px;min-width:0}
+.shot{width:100%;border-radius:6px}small{margin:10px 0 3px;font-size:10px}
+.lesson{margin-top:24px;padding-top:21px}
+#lessons{margin:12px 0;gap:5px}#lessons button{padding:0 11px;font-size:13px;min-height:38px}
+.pair{gap:10px}figcaption{margin-top:5px;font-size:15px;gap:6px}figcaption b{font-size:16px}
+.cue{margin-top:10px;min-height:50px}h1{font-size:20px}
+}
+@media(max-width:360px){nav button{padding:0 6px}#check{padding:0 10px}#roll button{font-size:12px}}
+#photo,.sample{cursor:zoom-in}
+#zoom{padding:0;background:#111;border:0;width:min(96vw,150vh);max-width:96vw;max-height:96dvh;border-radius:14px}
+#zoom::backdrop{background:#000e}
+#zoom .sample{cursor:zoom-out}
+#zoom .top{padding:10px 14px;gap:12px;font-weight:550}
+#zoom button{padding:0;min-width:42px;font-size:24px}
+#zoom .sample:focus-visible,#photo:focus-visible,.sample:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
+#lines{pointer-events:none}
