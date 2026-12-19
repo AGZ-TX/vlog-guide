@@ -1,36 +1,46 @@
 const $=id=>document.getElementById(id)
 const scenes=[
  ['Café',
-  ['Listen','Leave space toward the other person.',301,136,615,136],
-  ['Test','Frame the phone over a shoulder.',510,265,516,155],
-  ['Tap','Get close enough to see the hesitation.',452,310],
+  ['Listen','Leave space toward the other person.',359,151,615,136],
+  ['Test','Frame the phone over a shoulder.',581,368,516,155],
+  ['Tap','Cut to the thumb as it pauses.',424,273],
   ['Outside','Shoot through glass. Keep both faces clear.',424,278]],
  ['Outdoors',
-  ['Reflect','Leave the ridge open beside your face.',539,110,686,62],
+  ['Reflect','Leave the ridge open beside your face.',522,125,670,80],
   ['Walk','Leave open trail ahead of the walker.',459,294,181,301],
-  ['Footstep','Get low. Catch the dust in backlight.',391,305,583,277],
+  ['Footstep','Get low. Catch the heel lifting.',369,312,509,239],
   ['Ridge','Layer cactus, valley and distant peaks.',189,315,514,131]],
  ['Studio',
-  ['Update','Face the window. Let one cheek fall into shade.',351,130,635,99],
-  ['Build','Look down over the bench. Keep both hands in.',466,355],
-  ['Screw','Fill the frame with the turning point.',355,217],
-  ['Doorway','Use the dark doorway to frame the desk.',472,277]],
+  ['Update','Face the window. Let one cheek fall into shade.',389,117,734,99],
+  ['Build','Look down over the bench. Keep both hands in.',402,354],
+  ['Screw','Fill the frame with the turning point.',364,320],
+  ['Doorway','Use the doorway to frame the desk.',473,240]],
  ['Transit',
-  ['Depart','Keep the platform visible past your face.',426,127,158,127],
-  ['Cross','Lock the frame. Walk through the light.',413,246,180,246],
-  ['Ticket','Cut in just before the card touches.',470,259],
-  ['Tracks','Center the tracks where the lines meet.',397,273]]
+  ['Depart','Keep the platform visible past your face.',362,119,158,127],
+  ['Cross','Lock the frame. Walk through the light.',429,230,178,243],
+  ['Ticket','Cut in just before the card touches.',526,285],
+  ['Tracks','Center the tracks where the lines meet.',397,257]]
 ]
 scenes[1][0]='Mountains'
 scenes.push(...more)
-const groups=[['Indoors',[4,5,2,6,7,8,0,9]],['Outside',[1,10,11,12,13,14,15,3]]]
+scenes[5][0]='Weights gym'
+scenes[16][0]='Cathedral Park'
+scenes[1][0]='Franklin Mountains'
 const roles=['A · Voice','B · Action','C · Detail','Wide']
-const order=[1,4,5,10,2,0,11,12,6,7,8,9,13,14,15,3], seq=[3,0,1,2,0], times=[1750,2300,1650,1250,1900]
-let scene=1, shot=0, guides=true, playing=false, timer, lessonTimer
+const groups=[
+ ['Portland',[16,24,25,26,27,28,29,30]],
+ ['El Paso',[1,31,32,33,34,35,36,37]],
+ ['Cities',[17,18,19,12,3]],
+ ['Gyms',[20,21,22,5,23]],
+ ['Indoors',[4,2,6,7,8,0,9]],
+ ['Terrain',[10,11,13,14,15]]
+]
+const order=groups.flatMap(g=>g[1]), seq=[3,0,1,2,0], times=[1750,2300,1650,1250,1900]
+let scene=16, shot=0, guides=true, playing=false, timer, lessonTimer
 let done={}
 try{done=JSON.parse(localStorage.getItem('vlog-list'))||{}}catch{}
 function picture(el,s,i){
- el.style.backgroundImage='url(assets/'+s+'.webp?grade=1)'
+ el.style.backgroundImage='url(assets/'+s+'.webp?grade=2)'
  el.style.backgroundPosition=(i%2?'99.5%':'0.5%')+' '+(i>1?'99.5%':'0.5%')
 }
 function button(parent,text,fn){
@@ -163,18 +173,24 @@ document.addEventListener('keydown',e=>{
 enlarge($('photo'))
 
 const picker=$('picker')
-$('places').onclick=()=>{stop();picker.showModal()}
-picker.querySelector('button').onclick=()=>picker.close()
-for(const [heading,ids] of groups){
- const h=document.createElement('h3')
- h.textContent=heading;$('groups').append(h)
- const group=document.createElement('div')
- group.className='tiles';$('groups').append(group)
- for(const s of ids){
+
+const filters=document.createElement('div')
+filters.id='filters'
+picker.querySelector('.top').append(filters)
+function browse(n){
+ active('filters',n)
+ const group=$('groups')
+ group.replaceChildren()
+ group.className='tiles'
+ for(const s of groups[n][1]){
   const tile=document.createElement('button')
   tile.innerHTML='<div class="photo"></div><span>'+scenes[s][0]+'</span>'
-  picture(tile.firstChild,s,[1,5,10,11,12,14].includes(s)?1:3)
+  picture(tile.firstChild,s,[1,5,10,11,12,14,20,21,22,23].includes(s)?1:3)
   tile.onclick=()=>{picker.close();select(s)}
   group.append(tile)
  }
+ picker.scrollTop=0
 }
+groups.forEach(([title],i)=>button('filters',title,()=>browse(i)))
+$('places').onclick=()=>{stop();browse(groups.findIndex(g=>g[1].includes(scene)));picker.showModal()}
+picker.querySelector('button').onclick=()=>picker.close()
