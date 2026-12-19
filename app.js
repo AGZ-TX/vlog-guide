@@ -6,7 +6,7 @@ const scenes=[
   ['Tap','Get close enough to see the hesitation.',452,310],
   ['Outside','Shoot through glass. Keep both faces clear.',424,278]],
  ['Outdoors',
-  ['Reflect','Put the sun behind one shoulder.',539,110,686,62],
+  ['Reflect','Leave the ridge open beside your face.',539,110,686,62],
   ['Walk','Leave open trail ahead of the walker.',459,294,181,301],
   ['Footstep','Get low. Catch the dust in backlight.',391,305,583,277],
   ['Ridge','Layer cactus, valley and distant peaks.',189,315,514,131]],
@@ -21,13 +21,16 @@ const scenes=[
   ['Ticket','Cut in just before the card touches.',470,259],
   ['Tracks','Center the tracks where the lines meet.',397,273]]
 ]
+scenes[1][0]='Mountains'
+scenes.push(...more)
+const groups=[['Indoors',[4,5,2,6,7,8,0,9]],['Outside',[1,10,11,12,13,14,15,3]]]
 const roles=['A · Voice','B · Action','C · Detail','Wide']
-const order=[1,2,0,3], seq=[3,0,1,2,0], times=[1750,2300,1650,1250,1900]
+const order=[1,4,5,10,2,0,11,12,6,7,8,9,13,14,15,3], seq=[3,0,1,2,0], times=[1750,2300,1650,1250,1900]
 let scene=1, shot=0, guides=true, playing=false, timer, lessonTimer
 let done={}
 try{done=JSON.parse(localStorage.getItem('vlog-list'))||{}}catch{}
 function picture(el,s,i){
- el.style.backgroundImage='url(assets/'+s+'.webp)'
+ el.style.backgroundImage='url(assets/'+s+'.webp?grade=1)'
  el.style.backgroundPosition=(i%2?'99.5%':'0.5%')+' '+(i>1?'99.5%':'0.5%')
 }
 function button(parent,text,fn){
@@ -49,6 +52,7 @@ function show(i){
  $('photo').setAttribute('role','button')
  $('photo').setAttribute('aria-label',scenes[scene][0]+' · '+name+'. '+cue)
  $('cue').textContent=cue
+ $('tip').textContent=light[scene][i]
  $('lines').innerHTML='<path stroke="#fff" opacity=".52" fill="none" stroke-width="1.5" d="M267 0V450M533 0V450M0 150H800M0 300H800"/>'+
  '<g stroke="#ffda62" stroke-width="3" fill="none"><circle cx="'+x+'" cy="'+y+'" r="27"/>'+
  (X?'<path stroke-dasharray="8 7" d="M'+x+' '+y+'L'+X+' '+Y+'"/><circle cx="'+X+'" cy="'+Y+'" r="5" fill="#ffda62"/>':'')+'</g>'
@@ -68,6 +72,8 @@ function select(s){
   picture(b.querySelector('.photo'),s,i)
  })
  show(0)
+ const bar=$('scenes'),current=bar.children[order.indexOf(s)]
+ bar.scrollLeft+=current.getBoundingClientRect().left-bar.getBoundingClientRect().left-5
 }
 order.forEach(s=>button('scenes',scenes[s][0],()=>select(s)))
 $('play').onclick=()=>{
@@ -155,3 +161,20 @@ document.addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}
 })
 enlarge($('photo'))
+
+const picker=$('picker')
+$('places').onclick=()=>{stop();picker.showModal()}
+picker.querySelector('button').onclick=()=>picker.close()
+for(const [heading,ids] of groups){
+ const h=document.createElement('h3')
+ h.textContent=heading;$('groups').append(h)
+ const group=document.createElement('div')
+ group.className='tiles';$('groups').append(group)
+ for(const s of ids){
+  const tile=document.createElement('button')
+  tile.innerHTML='<div class="photo"></div><span>'+scenes[s][0]+'</span>'
+  picture(tile.firstChild,s,[1,5,10,11,12,14].includes(s)?1:3)
+  tile.onclick=()=>{picker.close();select(s)}
+  group.append(tile)
+ }
+}
